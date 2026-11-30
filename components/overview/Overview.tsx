@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, FileText, Sparkles } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import { useProject } from "@/components/common/useProject";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ResultCard } from "@/components/common/ResultCard";
 import { SectionCard } from "@/components/common/SectionCard";
-import { AISuggestButton } from "@/components/common/AISuggestButton";
+import { StatusExplainer } from "@/components/common/StatusExplainer";
 import { fmt } from "@/components/common/fmt";
 import { tn } from "@/components/common/Tex";
 import { buttonVariants } from "@/components/ui/button";
@@ -205,18 +205,7 @@ export function Overview() {
                   <StatusChip status={eva.costStatus} what="Cost" />
                 </div>
               )}
-              <div className="rounded-lg border border-ai/25 bg-ai/5 p-3">
-                <div className="flex items-center gap-1.5 text-small font-medium text-ai">
-                  <Sparkles className="size-3.5" /> Plain-language explanation
-                </div>
-                <p className="mt-1 text-[13px] text-muted">
-                  {project.aiNotes?.statusExplanation?.text ??
-                    "The assistant will explain what SPI and CPI mean for this project and what to do next. It never changes the numbers."}
-                </p>
-                <div className="mt-3">
-                  <AISuggestButton label="Explain status" />
-                </div>
-              </div>
+              <StatusExplainer />
             </SectionCard>
 
             <SectionCard title="Top risks" description="By exposure" actions={<OpenLink href={`${base}/risks#table`}>All risks</OpenLink>}>

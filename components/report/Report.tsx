@@ -1,9 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { Printer } from "lucide-react";
+import { Printer, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { useProject } from "@/components/common/useProject";
-import { AISuggestButton } from "@/components/common/AISuggestButton";
+import { AISkeleton, AISuggestButton } from "@/components/common/AISuggestButton";
+import { Badge } from "@/components/ui/badge";
+import { postAI, useAIAction } from "@/lib/ai/useAI";
+import { reportRequest } from "@/lib/ai/requests";
+import type { ReportSummaryOutput } from "@/lib/ai/schemas";
 import { tm, tn } from "@/components/common/Tex";
 import { Logo } from "@/components/shell/Logo";
 import { Gantt } from "@/components/schedule/Gantt";
@@ -45,6 +50,34 @@ export function Report() {
   const summary = p.aiNotes?.reportSummary;
   const today = new Date().toISOString();
 
+  // ── AI: executive summary draft (SPEC §6.4) — text only; every figure in it comes from the snapshot ──
+  const [draftSummary, drafting] = useAIAction(
+    () => postAI<ReportSummaryOutput>("report-summary", reportRequest(p, d)),
+    (out) => {
+      const before = p.aiNotes?.reportSummary;
+      const text = [
+        out.executiveSummary,
+        out.keyFindings.length ? `Key findings:\n${out.keyFindings.map((x) => `• ${x}`).join("\n")}` : "",
+        out.recommendations.length ? `Recommendations:\n${out.recommendations.map((x) => `• ${x}`).join("\n")}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      mutate((dr) => {
+        dr.aiNotes = { ...dr.aiNotes, reportSummary: { text, generatedAt: nowISO(), edited: false } };
+      });
+      if (before?.text)
+        toast.success("Summary redrafted", {
+          action: {
+            label: "Undo",
+            onClick: () =>
+              mutate((dr) => {
+                dr.aiNotes = { ...dr.aiNotes, reportSummary: before };
+              }),
+          },
+        });
+    },
+  );
+
   let n = 0;
   const next = () => ++n;
 
@@ -85,21 +118,41 @@ export function Report() {
 
         <ReportSection n={next()} title="Executive summary" breakBefore>
           <div className="print:hidden">
-            <Textarea
-              rows={6}
-              aria-label="Executive summary"
-              placeholder="Write a short summary for the client: scope, quote, schedule, top risks and current status. In Phase 4 the assistant can draft it from the numbers below."
-              value={summary?.text ?? ""}
-              onChange={(e) =>
-                mutate((dr) => {
-                  const text = e.target.value;
-                  dr.aiNotes = { ...dr.aiNotes, reportSummary: text ? { text, generatedAt: dr.aiNotes?.reportSummary?.generatedAt ?? nowISO(), edited: true } : undefined };
-                })
-              }
-            />
+            {drafting ? (
+              <AISkeleton rows={5} />
+            ) : (
+              <Textarea
+                rows={summary?.text ? Math.min(16, Math.max(6, summary.text.split("\n").length + 2)) : 6}
+                className={summary && !summary.edited ? "border-dashed border-ai/40" : undefined}
+                aria-label="Executive summary"
+                placeholder="Write a short summary for the client: scope, quote, schedule, top risks and current status — or let the assistant draft it from the numbers below."
+                value={summary?.text ?? ""}
+                onChange={(e) =>
+                  mutate((dr) => {
+                    const text = e.target.value;
+                    dr.aiNotes = {
+                      ...dr.aiNotes,
+                      reportSummary: text ? { text, generatedAt: dr.aiNotes?.reportSummary?.generatedAt ?? nowISO(), edited: true } : undefined,
+                    };
+                  })
+                }
+              />
+            )}
             <div className="mt-2 flex items-center justify-between gap-3">
-              <Muted>Editable. AI drafts are marked until you edit them; figures always come from the formulas.</Muted>
-              <AISuggestButton label="Draft summary" />
+              <div className="flex items-center gap-2">
+                {summary && !summary.edited && (
+                  <Badge tone="ai">
+                    <Sparkles /> AI draft
+                  </Badge>
+                )}
+                <Muted>Editable. AI drafts are marked until you edit them; figures always come from the formulas.</Muted>
+              </div>
+              <AISuggestButton
+                label={summary?.text ? "Redraft summary" : "Draft summary"}
+                hint={summary?.text ? "Replaces the current text (you can undo)" : undefined}
+                onClick={() => void draftSummary()}
+                loading={drafting}
+              />
             </div>
           </div>
           <div className="hidden whitespace-pre-line text-[14px] leading-6 print:block">{summary?.text || "No summary written."}</div>
@@ -114,7 +167,13 @@ export function Report() {
                 caption="Function point counts"
                 head={["Type", "Simple", "Average", "Complex", "Weighted"]}
                 rows={[
-                  ...est.fp.rows.map((r) => [FP_TYPE_LABELS[r.type], r.counts.simple, r.counts.average, r.counts.complex, formatNumber(r.weighted, 0)]),
+                  ...est.fp.rows.map((r) => [
+                    FP_TYPE_LABELS[r.type],
+                    r.counts.simple,
+                    r.counts.average,
+                    r.counts.complex,
+                    formatNumber(r.weighted, 0),
+                  ]),
                   [<strong key="t">UFP</strong>, "", "", "", <strong key="v">{formatNumber(est.fp.ufp, 0)}</strong>],
                 ]}
               />
@@ -136,7 +195,13 @@ export function Report() {
                 caption="LOC modules"
                 head={["Module", "Optimistic", "Most likely", "Pessimistic", "Expected"]}
                 rows={[
-                  ...est.loc.modules.map((m) => [m.name, formatNumber(m.opt, 0), formatNumber(m.likely, 0), formatNumber(m.pess, 0), formatNumber(m.expected, 0)]),
+                  ...est.loc.modules.map((m) => [
+                    m.name,
+                    formatNumber(m.opt, 0),
+                    formatNumber(m.likely, 0),
+                    formatNumber(m.pess, 0),
+                    formatNumber(m.expected, 0),
+                  ]),
                   [<strong key="t">Total</strong>, "", "", "", <strong key="v">{formatNumber(est.loc.totalLOC, 0)}</strong>],
                 ]}
               />
@@ -228,8 +293,9 @@ export function Report() {
               />
               {scheduleCheck?.shorter && (
                 <Muted>
-                  Schedule risk: the CPM plan ({formatNumber(scheduleCheck.cpmMonths, 1)} months) is {formatNumber(scheduleCheck.compression.compressionPct, 0)}% shorter than
-                  COCOMO-II&apos;s nominal {formatNumber(scheduleCheck.tdev, 1)} months.
+                  Schedule risk: the CPM plan ({formatNumber(scheduleCheck.cpmMonths, 1)} months) is{" "}
+                  {formatNumber(scheduleCheck.compression.compressionPct, 0)}% shorter than COCOMO-II&apos;s nominal{" "}
+                  {formatNumber(scheduleCheck.tdev, 1)} months.
                 </Muted>
               )}
             </div>
@@ -275,7 +341,9 @@ export function Report() {
               {split.total > 0 && (
                 <Muted>
                   Effort split by budget:{" "}
-                  {(["frontEnd", "coding", "testing"] as Bucket[]).map((b) => `${BUCKET_LABELS[b]} ${formatNumber(split.byBucket[b].pct, 0)}%`).join(" · ")}{" "}
+                  {(["frontEnd", "coding", "testing"] as Bucket[])
+                    .map((b) => `${BUCKET_LABELS[b]} ${formatNumber(split.byBucket[b].pct, 0)}%`)
+                    .join(" · ")}{" "}
                   (guideline 40-20-40).
                 </Muted>
               )}
@@ -397,7 +465,9 @@ export function Report() {
                 ]}
               />
               <Working
-                steps={[`DRE = \\frac{E}{E + D} = \\frac{${tn(p.metrics.errorsBeforeRelease, 0)}}{${tn(p.metrics.errorsBeforeRelease, 0)} + ${tn(p.metrics.defectsAfterRelease, 0)}} = ${tn(metrics.dre, 4)}`]}
+                steps={[
+                  `DRE = \\frac{E}{E + D} = \\frac{${tn(p.metrics.errorsBeforeRelease, 0)}}{${tn(p.metrics.errorsBeforeRelease, 0)} + ${tn(p.metrics.defectsAfterRelease, 0)}} = ${tn(metrics.dre, 4)}`,
+                ]}
               />
               <SubHead>Estimate vs actual</SubHead>
               <RTable
@@ -412,7 +482,12 @@ export function Report() {
                   p.metrics,
                 ).map((r) => {
                   const f = (v: number) => (r.label === "Cost" ? money(v) : formatNumber(v, r.label.startsWith("Size") ? 0 : 2));
-                  return [r.label, f(r.estimate), f(r.actual), Number.isFinite(r.deviationPct) ? `${r.deviationPct > 0 ? "+" : ""}${r.deviationPct.toFixed(1)}%` : "—"];
+                  return [
+                    r.label,
+                    f(r.estimate),
+                    f(r.actual),
+                    Number.isFinite(r.deviationPct) ? `${r.deviationPct > 0 ? "+" : ""}${r.deviationPct.toFixed(1)}%` : "—",
+                  ];
                 })}
               />
             </>
@@ -427,8 +502,8 @@ export function Report() {
             <Muted>No baselines have been saved yet.</Muted>
           ) : !metrics ? (
             <Muted>
-              {avg.count} baseline{avg.count === 1 ? "" : "s"} saved (average {formatNumber(avg.locPerPM, 0)} LOC/PM, {formatNumber(avg.fpPerPM, 2)} FP/PM). Record
-              actuals to compare this project.
+              {avg.count} baseline{avg.count === 1 ? "" : "s"} saved (average {formatNumber(avg.locPerPM, 0)} LOC/PM, {formatNumber(avg.fpPerPM, 2)}{" "}
+              FP/PM). Record actuals to compare this project.
             </Muted>
           ) : (
             <>
@@ -456,8 +531,8 @@ export function Report() {
         </ReportSection>
 
         <footer className="mt-14 border-t border-border pt-4 text-small font-normal text-muted">
-          Generated by PM Toolkit. Every figure is computed by the formulas in Pressman &amp; Maxim, <em>Software Engineering: A Practitioner&apos;s Approach</em>{" "}
-          (8th ed.); AI only suggests inputs and drafts text.
+          Generated by PM Toolkit. Every figure is computed by the formulas in Pressman &amp; Maxim,{" "}
+          <em>Software Engineering: A Practitioner&apos;s Approach</em> (8th ed.); AI only suggests inputs and drafts text.
         </footer>
       </article>
     </div>

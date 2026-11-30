@@ -6,26 +6,12 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, CloudCheck, LoaderCircle, Sparkles } from "lucide-react";
 import { useProjects } from "@/lib/store/projects";
+import { AI_OFF_MESSAGE, useAIStatus } from "@/lib/ai/useAI";
 import { MODULES } from "./nav";
 import { ThemeToggle } from "./ThemeToggle";
 import { OPEN_PALETTE_EVENT } from "./CommandPalette";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-
-function useAIStatus(): boolean | null {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/ai/status")
-      .then((r) => (r.ok ? r.json() : { enabled: false }))
-      .then((d: { enabled?: boolean }) => alive && setEnabled(!!d.enabled))
-      .catch(() => alive && setEnabled(false));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return enabled;
-}
 
 function SavedIndicator() {
   const lastSavedAt = useProjects((s) => s.lastSavedAt);
@@ -70,7 +56,7 @@ export function TopBar({ projectId }: { projectId: string }) {
   const projectName = useProjects((s) => s.projects[projectId]?.name ?? "Project");
   const base = `/p/${projectId}`;
   const mod = MODULES.find((m) => m.segment && pathname.startsWith(`${base}/${m.segment}`)) ?? MODULES[0];
-  const ai = useAIStatus();
+  const { enabled: ai, model } = useAIStatus();
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-bg/80 px-6 backdrop-blur-md print:hidden">
@@ -102,8 +88,8 @@ export function TopBar({ projectId }: { projectId: string }) {
           ai === null
             ? "Checking AI assistant…"
             : ai
-              ? "AI assistant ready. It suggests inputs and writes text — formulas compute every result."
-              : "AI assistant not configured — add ANTHROPIC_API_KEY"
+              ? `AI assistant ready (${model}). It suggests inputs and writes text — formulas compute every result.`
+              : AI_OFF_MESSAGE
         }
       >
         <span

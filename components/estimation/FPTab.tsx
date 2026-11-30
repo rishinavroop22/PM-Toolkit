@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, CircleHelp, Plus, Sparkles, Trash, ListChecks } from "lucide-react";
 import { useProject } from "@/components/common/useProject";
@@ -8,7 +8,8 @@ import { ResultCard, type WorkingStep } from "@/components/common/ResultCard";
 import { SectionCard } from "@/components/common/SectionCard";
 import { ProductivityField } from "@/components/common/ProductivityField";
 import { EmptyState } from "@/components/common/EmptyState";
-import { AISuggestButton } from "@/components/common/AISuggestButton";
+import { AISkeleton, AISuggestButton } from "@/components/common/AISuggestButton";
+import { AIDescribeDialog } from "@/components/common/AIDescribeDialog";
 import { Callout } from "@/components/common/Callout";
 import { fmt } from "@/components/common/fmt";
 import { tm, tn } from "@/components/common/Tex";
@@ -20,6 +21,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { computeFP, FP_COMPLEXITIES, FP_TYPE_LABELS, FP_TYPES, FP_WEIGHTS, GSC } from "@/lib/calc/fp";
 import type { FPComplexity, FPItem, FPType } from "@/lib/types";
 import { newId } from "@/lib/utils";
+import { postAI, useAIAction } from "@/lib/ai/useAI";
+import type { FPSuggestOutput, FPSuggestRequest } from "@/lib/ai/schemas";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const COMPLEXITY_LABEL: Record<FPComplexity, string> = { simple: "Simple", average: "Average", complex: "Complex" };
@@ -44,6 +48,50 @@ export function FPTab() {
       d.estimation.fp.items = d.estimation.fp.items.filter((i) => i.id !== id);
     });
   const unapproved = fp.items.filter((i) => !i.approved).length;
+
+  // ── AI: FP counting assistant (SPEC §6.1) ──
+  const [askOpen, setAskOpen] = useState(false);
+  const [gscHints, setGscHints] = useState<FPSuggestOutput["gscSuggestions"]>([]);
+  const [assumptions, setAssumptions] = useState<string[]>([]);
+  const [fresh, setFresh] = useState<Map<string, number>>(new Map());
+  const [suggest, suggesting] = useAIAction(
+    (description: string) =>
+      postAI<FPSuggestOutput>("fp-suggest", {
+        description,
+        type: project.type,
+        existingItems: fp.items.map((i) => `${i.type}: ${i.name}`),
+      } satisfies FPSuggestRequest),
+    (out) => {
+      const added = out.items.map((it) => ({ ...it, id: newId("fp_"), source: "ai" as const, approved: false }));
+      mutate((d) => {
+        d.estimation.fp.items.push(...added);
+      });
+      setFresh(new Map(added.map((a, i) => [a.id, i])));
+      setGscHints(out.gscSuggestions.filter((g) => g.index >= 0 && g.index < 14));
+      setAssumptions(out.assumptions);
+      setAskOpen(false);
+      toast.success(`${added.length} items suggested`, { description: "Review them, then approve — drafts aren't counted yet." });
+    },
+  );
+  const applyGsc = (hints: FPSuggestOutput["gscSuggestions"]) => {
+    mutate((d) => {
+      hints.forEach((h) => (d.estimation.fp.gsc[h.index] = h.rating));
+    });
+    setGscHints((prev) => prev.filter((p) => !hints.includes(p)));
+  };
+  const aiButton = (label: string) => <AISuggestButton label={label} onClick={() => setAskOpen(true)} loading={suggesting} />;
+  const askDialog = (
+    <AIDescribeDialog
+      open={askOpen}
+      onOpenChange={setAskOpen}
+      title="Suggest function point items"
+      explainer="The assistant reads the description and proposes inputs, outputs, inquiries and files, plus ratings for the system characteristics."
+      initial={project.description}
+      submitLabel="Suggest items"
+      loading={suggesting}
+      onSubmit={suggest}
+    />
+  );
 
   const ufpTerms = r.rows.flatMap((row) =>
     FP_COMPLEXITIES.filter((cx) => row.counts[cx] > 0).map((cx) => `${row.counts[cx]}\\times${FP_WEIGHTS[row.type][cx]}`),
@@ -76,11 +124,12 @@ export function FPTab() {
             <Button onClick={() => addItem("EI")}>
               <Plus /> Add manually
             </Button>
-            <AISuggestButton label="Suggest with AI" />
+            {aiButton("Suggest with AI")}
           </>
         }
       >
         List the inputs, outputs, inquiries and files the system has — each one is counted and weighted.
+        {askDialog}
       </EmptyState>
     );
   }
@@ -112,8 +161,18 @@ export function FPTab() {
         <SectionCard
           title="Counted items"
           description="Every item is listed by name so you can see exactly what was counted. Only approved items count."
-          actions={<AISuggestButton label="Suggest from description" />}
+          actions={aiButton("Suggest from description")}
         >
+          {suggesting && <AISkeleton rows={4} className="mb-5" />}
+          {assumptions.length > 0 && (
+            <Callout tone="info" title="Assumptions the assistant made" className="mb-5">
+              <ul className="list-disc pl-4">
+                {assumptions.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </Callout>
+          )}
           <div className="flex flex-col gap-5">
             {FP_TYPES.map((type) => {
               const items = fp.items.filter((i) => i.type === type);
@@ -138,7 +197,7 @@ export function FPTab() {
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: it.approved ? 1 : 0.6, y: 0 }}
                           exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.18 }}
+                          transition={{ duration: 0.18, delay: fresh.has(it.id) ? (fresh.get(it.id) ?? 0) * 0.05 : 0 }}
                           className={cn(
                             "flex items-center gap-2 rounded-lg",
                             !it.approved && "border border-dashed border-ai/40 p-1",
@@ -235,7 +294,16 @@ export function FPTab() {
         <SectionCard
           title="General system characteristics"
           description="Rate each from 0 (no influence) to 5 (essential)."
-          actions={<span className="font-mono text-small text-muted">ΣFi = {r.sumFi}</span>}
+          actions={
+            <>
+              {gscHints.length > 0 && (
+                <Button size="sm" variant="ghost" className="text-ai" onClick={() => applyGsc(gscHints)}>
+                  <Sparkles /> Apply {gscHints.length} AI rating{gscHints.length > 1 ? "s" : ""}
+                </Button>
+              )}
+              <span className="font-mono text-small text-muted">ΣFi = {r.sumFi}</span>
+            </>
+          }
         >
           <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
             {GSC.map((g, i) => (
@@ -264,6 +332,23 @@ export function FPTab() {
                   className="w-28 accent-[var(--primary)]"
                 />
                 <span className="w-4 text-right font-mono text-[13px] tabular-nums">{fp.gsc[i] ?? 0}</span>
+                {(() => {
+                  const h = gscHints.find((x) => x.index === i);
+                  return h ? (
+                    <Tooltip content={h.reason}>
+                      <button
+                        type="button"
+                        onClick={() => applyGsc([h])}
+                        aria-label={`Apply AI rating ${h.rating} for ${g.name}`}
+                        className="rounded-md border border-dashed border-ai/50 px-1.5 font-mono text-[11px] text-ai hover:bg-ai/10"
+                      >
+                        AI {h.rating}
+                      </button>
+                    </Tooltip>
+                  ) : (
+                    <span className="w-[38px]" aria-hidden />
+                  );
+                })()}
               </li>
             ))}
           </ul>
@@ -294,6 +379,7 @@ export function FPTab() {
         <ResultCard label="Cost" value={r.cost} format={fmt.money(c)} working={working.cost} />
         <ResultCard label="Cost per FP" value={r.costPerFP} format={fmt.money(c)} working={working.cpf} />
       </aside>
+      {askDialog}
     </div>
   );
 }

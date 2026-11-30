@@ -9,7 +9,7 @@ import { ResultCard } from "@/components/common/ResultCard";
 import { NumberInput } from "@/components/common/NumberInput";
 import { Segmented } from "@/components/common/Segmented";
 import { Callout } from "@/components/common/Callout";
-import { AISuggestButton } from "@/components/common/AISuggestButton";
+import { StatusExplainer } from "@/components/common/StatusExplainer";
 import { ChartTooltip, axisProps } from "@/components/common/ChartTooltip";
 import { fmt } from "@/components/common/fmt";
 import { tm, tn } from "@/components/common/Tex";
@@ -91,7 +91,6 @@ export function EVATab() {
       <SectionCard
         title="Earned value inputs"
         description="Enter the four values yourself, or compute them from the tasks at the status date."
-        actions={<AISuggestButton label="Explain status" />}
       >
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end gap-4">
@@ -261,6 +260,8 @@ export function EVATab() {
           </figure>
         </SectionCard>
       )}
+
+      {eva && <StatusExplainer />}
 
       {eva && (
         <p className="flex items-center gap-1.5 text-small font-normal text-muted">

@@ -179,6 +179,33 @@
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }
 }
+.ai-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    color-mix(in srgb, var(--accent-ai) 14%, var(--surface-2)) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* AI buttons: animated gradient border (SPEC §8). */
+@property --ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ai-spin {
+  to { --ai-angle: 360deg; }
+}
+.ai-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(from var(--ai-angle), #4c6fff, #22d3ee, #4c6fff 50%, color-mix(in srgb, #22d3ee 40%, transparent), #4c6fff) border-box;
+  animation: ai-spin 4s linear infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

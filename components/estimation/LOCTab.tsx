@@ -1,14 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FileCode, Plus, Trash } from "lucide-react";
+import { FileCode, Plus, Sparkles, Trash, X } from "lucide-react";
 import { useProject } from "@/components/common/useProject";
 import { ResultCard, type WorkingStep } from "@/components/common/ResultCard";
 import { SectionCard } from "@/components/common/SectionCard";
 import { ProductivityField } from "@/components/common/ProductivityField";
 import { EmptyState } from "@/components/common/EmptyState";
-import { AISuggestButton } from "@/components/common/AISuggestButton";
+import { AISkeleton, AISuggestButton } from "@/components/common/AISuggestButton";
+import { AIDescribeDialog } from "@/components/common/AIDescribeDialog";
 import { NumberInput } from "@/components/common/NumberInput";
 import { fmt } from "@/components/common/fmt";
 import { tm, tn } from "@/components/common/Tex";
@@ -19,6 +20,8 @@ import { computeLOC, isOrdered } from "@/lib/calc/loc";
 import { formatNumber } from "@/lib/format";
 import type { LOCModule } from "@/lib/types";
 import { newId } from "@/lib/utils";
+import { postAI, useAIAction } from "@/lib/ai/useAI";
+import type { ModuleSuggestOutput, ModuleSuggestRequest } from "@/lib/ai/schemas";
 
 export function LOCTab() {
   const { project, mutate } = useProject();
@@ -35,6 +38,78 @@ export function LOCTab() {
       const m = d.estimation.loc.modules.find((x) => x.id === id);
       if (m) Object.assign(m, p);
     });
+
+  // ── AI: module name suggestions (names only — sizes stay the user's call) ──
+  const [askOpen, setAskOpen] = useState(false);
+  const [ideas, setIdeas] = useState<ModuleSuggestOutput["modules"]>([]);
+  const [suggest, suggesting] = useAIAction(
+    (description: string) =>
+      postAI<ModuleSuggestOutput>("fp-suggest?target=modules", {
+        description,
+        type: project.type,
+        existingModules: loc.modules.map((m) => m.name).filter(Boolean),
+      } satisfies ModuleSuggestRequest),
+    (out) => {
+      const have = new Set(loc.modules.map((m) => m.name.trim().toLowerCase()));
+      setIdeas(out.modules.filter((m) => !have.has(m.name.trim().toLowerCase())));
+      setAskOpen(false);
+    },
+  );
+  const addIdea = (name: string) => {
+    mutate((d) => {
+      d.estimation.loc.modules.push({ id: newId("m_"), name, opt: 0, likely: 0, pess: 0 });
+    });
+    setIdeas((xs) => xs.filter((x) => x.name !== name));
+  };
+  const aiButton = <AISuggestButton label="Suggest modules" onClick={() => setAskOpen(true)} loading={suggesting} />;
+  const askDialog = (
+    <AIDescribeDialog
+      open={askOpen}
+      onOpenChange={setAskOpen}
+      title="Suggest modules"
+      explainer="The assistant proposes module names. You add the ones you want and enter the three size guesses yourself."
+      initial={project.description}
+      submitLabel="Suggest modules"
+      loading={suggesting}
+      onSubmit={suggest}
+    />
+  );
+  const ideasStrip =
+    suggesting || ideas.length > 0 ? (
+      <div className="mb-4 rounded-xl border border-dashed border-ai/40 bg-ai/5 p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-small font-medium text-ai">
+            <Sparkles className="size-3.5" /> Suggested modules — click to add, then size them
+          </p>
+          {ideas.length > 0 && (
+            <Button size="icon-sm" variant="ghost" aria-label="Dismiss suggestions" onClick={() => setIdeas([])}>
+              <X />
+            </Button>
+          )}
+        </div>
+        {suggesting ? (
+          <AISkeleton rows={2} />
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            <AnimatePresence initial={false}>
+              {ideas.map((m, i) => (
+                <motion.li key={m.name} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.18, delay: i * 0.05 }}>
+                  <Tooltip content={m.reason}>
+                    <button
+                      type="button"
+                      onClick={() => addIdea(m.name)}
+                      className="inline-flex items-center gap-1 rounded-full border border-ai/40 bg-surface px-3 py-1 text-[13px] hover:bg-ai/10"
+                    >
+                      <Plus className="size-3.5 text-ai" /> {m.name}
+                    </button>
+                  </Tooltip>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+      </div>
+    ) : null;
 
   const working: Record<string, WorkingStep[]> = {
     total: [
@@ -62,11 +137,13 @@ export function LOCTab() {
             <Button onClick={add}>
               <Plus /> Add manually
             </Button>
-            <AISuggestButton label="Suggest modules" />
+            {aiButton}
           </>
         }
       >
         Break the system into modules and give an optimistic, most likely and pessimistic size for each.
+        {ideasStrip && <div className="mt-5 text-left">{ideasStrip}</div>}
+        {askDialog}
       </EmptyState>
     );
   }
@@ -78,13 +155,14 @@ export function LOCTab() {
         description="Expected = (optimistic + 4 × most likely + pessimistic) / 6. Sizes in lines of code."
         actions={
           <>
-            <AISuggestButton label="Suggest modules" />
+            {aiButton}
             <Button size="sm" onClick={add}>
               <Plus /> Add module
             </Button>
           </>
         }
       >
+        {ideasStrip}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-[13px]">
             <caption className="sr-only">LOC estimates per module</caption>
@@ -186,6 +264,7 @@ export function LOCTab() {
         <ResultCard label="Cost" value={r.cost} format={fmt.money(c)} working={working.cost} />
         <ResultCard label="Cost per LOC" value={r.costPerLOC} format={fmt.n(2)} unit={c === "INR" ? "₹" : "$"} working={working.cpl} />
       </aside>
+      {askDialog}
     </div>
   );
 }

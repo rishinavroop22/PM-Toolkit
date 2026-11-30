@@ -9,7 +9,9 @@ import { ResultCard } from "@/components/common/ResultCard";
 import { NumberInput } from "@/components/common/NumberInput";
 import { Segmented } from "@/components/common/Segmented";
 import { EmptyState } from "@/components/common/EmptyState";
-import { AISuggestButton } from "@/components/common/AISuggestButton";
+import { AISkeleton, AISuggestButton } from "@/components/common/AISuggestButton";
+import { AIDescribeDialog } from "@/components/common/AIDescribeDialog";
+import { Callout } from "@/components/common/Callout";
 import { fmt } from "@/components/common/fmt";
 import { tm, tn } from "@/components/common/Tex";
 import { Button } from "@/components/ui/button";
@@ -18,10 +20,14 @@ import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { IMPACT_LEVELS, RISK_CATEGORIES, riskExposure } from "@/lib/calc/risk";
-import { deriveRisks } from "@/lib/derive";
+import { deriveProject, deriveRisks } from "@/lib/derive";
 import { formatCurrency } from "@/lib/format";
 import type { Risk, RiskCategory, RiskStatus } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, newId, nowISO } from "@/lib/utils";
+import { postAI, useAIAction } from "@/lib/ai/useAI";
+import { risksRequest } from "@/lib/ai/requests";
+import type { RisksSuggestOutput } from "@/lib/ai/schemas";
+import { toast } from "sonner";
 import { STATUS_LABEL, newRisk, setRiskStatus } from "./shared";
 
 export function RiskTable() {
@@ -61,6 +67,49 @@ export function RiskTable() {
     if (n !== cutoff) setCutoff(n);
   };
 
+  // ── AI: risk suggestions (SPEC §6.2) — added as unapproved drafts, never counted until approved ──
+  const [askOpen, setAskOpen] = useState(false);
+  const [fresh, setFresh] = useState<Map<string, number>>(new Map());
+  const [suggest, suggesting] = useAIAction(
+    (description: string) => postAI<RisksSuggestOutput>("risks-suggest", risksRequest(project, deriveProject(project), description)),
+    (out) => {
+      const at = nowISO();
+      const added: Risk[] = out.risks.map((x) => ({
+        id: newId("r_"),
+        title: x.title,
+        category: x.category,
+        probability: Math.round(x.probability * 100) / 100,
+        costImpact: Math.round(x.costImpactEstimate),
+        impactLevel: x.impactLevel as Risk["impactLevel"],
+        status: "open",
+        statusHistory: [{ status: "open", at }],
+        rmmm: { mitigation: "", monitoring: "", management: "" },
+        source: "ai",
+        approved: false,
+        reason: x.reason,
+      }));
+      mutate((d) => {
+        d.risks.push(...added);
+      });
+      setFresh(new Map(added.map((a, i) => [a.id, i])));
+      setAskOpen(false);
+      toast.success(`${added.length} risks suggested`, { description: "Drafts aren't counted in exposure or the quote until approved." });
+    },
+  );
+  const aiButton = <AISuggestButton label="Suggest risks" size="sm" onClick={() => setAskOpen(true)} loading={suggesting} />;
+  const askDialog = (
+    <AIDescribeDialog
+      open={askOpen}
+      onOpenChange={setAskOpen}
+      title="Suggest risks"
+      explainer="The assistant uses the description plus your agreed effort, schedule and team size to propose risks with probability, impact and a rough cost."
+      initial={project.description}
+      submitLabel="Suggest risks"
+      loading={suggesting}
+      onSubmit={suggest}
+    />
+  );
+
   if (project.risks.length === 0) {
     return (
       <EmptyState
@@ -78,11 +127,13 @@ export function RiskTable() {
             >
               <Plus /> Add manually
             </Button>
-            <AISuggestButton label="Suggest risks" />
+            <AISuggestButton label="Suggest risks" onClick={() => setAskOpen(true)} loading={suggesting} />
           </>
         }
       >
         List what could go wrong, how likely it is and what it would cost — exposure drives the contingency in the quote.
+        {suggesting && <AISkeleton rows={3} className="mt-5" />}
+        {askDialog}
       </EmptyState>
     );
   }
@@ -93,7 +144,9 @@ export function RiskTable() {
       <motion.tr
         key={r.id}
         layout="position"
-        transition={{ type: "spring", stiffness: 500, damping: 40 }}
+        initial={fresh.has(r.id) ? { opacity: 0, y: 6 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 500, damping: 40, delay: fresh.has(r.id) ? (fresh.get(r.id) ?? 0) * 0.06 : 0 }}
         ref={i === null ? undefined : (el) => void (rowRefs.current[i] = el)}
         className={cn(
           "border-b border-border/60 align-middle",
@@ -275,7 +328,7 @@ export function RiskTable() {
                 { value: "pressman", label: "Probability, then impact" },
               ]}
             />
-            <AISuggestButton label="Suggest risks" />
+            {aiButton}
             <Button
               size="sm"
               onClick={() =>
@@ -290,6 +343,33 @@ export function RiskTable() {
         }
         bodyClassName="px-0"
       >
+        {(drafts.length > 0 || suggesting) && (
+          <div className="px-5 pb-4">
+            {suggesting ? (
+              <AISkeleton rows={3} />
+            ) : (
+              <Callout
+                tone="info"
+                title={`${drafts.length} AI-suggested risk${drafts.length === 1 ? "" : "s"} awaiting review`}
+                action={
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      mutate((d) => {
+                        d.risks.forEach((x) => (x.approved = true));
+                      })
+                    }
+                  >
+                    <Check /> Approve all
+                  </Button>
+                }
+              >
+                Drafts sit at the bottom of the table and aren&apos;t counted in exposure, contingency or the quote. Edit them, then approve the ones that apply. Hover the AI badge for the reasoning.
+              </Callout>
+            )}
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1180px] text-[13px]">
             <caption className="sr-only">Risks sorted with the managed/watched cutoff</caption>
@@ -310,6 +390,7 @@ export function RiskTable() {
           </table>
         </div>
       </SectionCard>
+      {askDialog}
     </div>
   );
 }

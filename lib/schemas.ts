@@ -117,12 +117,20 @@ const risk = z.object({
   status: riskStatus,
   statusHistory: z.array(z.object({ status: riskStatus, at: z.string() })).optional(),
   rmmm: z.object({ mitigation: z.string(), monitoring: z.string(), management: z.string() }),
+  rmmmSource: z.literal("ai").optional(),
   source: z.enum(["manual", "ai"]),
   approved: z.boolean(),
   reason: z.string().optional(),
 });
 
-const aiText = z.object({ text: z.string(), generatedAt: z.string(), edited: z.boolean() });
+const aiText = z.object({
+  text: z.string(),
+  generatedAt: z.string(),
+  edited: z.boolean(),
+  headline: z.string().optional(),
+  points: z.array(z.object({ title: z.string(), items: z.array(z.string()) })).optional(),
+  basis: z.string().optional(),
+});
 
 export const projectSchema = z.object({
   id: z.string(),

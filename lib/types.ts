@@ -129,6 +129,8 @@ export interface Risk {
   status: RiskStatus;
   statusHistory?: { status: RiskStatus; at: string }[];
   rmmm: { mitigation: string; monitoring: string; management: string };
+  /** Set when the RMMM text is an unedited AI draft; cleared on edit. */
+  rmmmSource?: "ai";
   source: "manual" | "ai";
   approved: boolean;
   reason?: string;
@@ -162,6 +164,11 @@ export interface AIText {
   text: string;
   generatedAt: string;
   edited: boolean;
+  /** Structured parts of the draft (status explainer / report summary), kept for display and "Copy as email". */
+  headline?: string;
+  points?: { title: string; items: string[] }[];
+  /** Fingerprint of the inputs the draft was based on, to flag it as out of date. */
+  basis?: string;
 }
 
 export interface Project {
