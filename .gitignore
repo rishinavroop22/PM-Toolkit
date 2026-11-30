@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+.env
+.vercel
+coverage
+
+# design-hook cache
+.impeccable/hook.cache.json
