@@ -9,12 +9,13 @@ import { useProjects } from "@/lib/store/projects";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Logo } from "@/components/shell/Logo";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
-import { MODULES } from "@/components/shell/nav";
-
-// Phase 0 landing: hero + module cards. Aurora background, parallax preview and the
-// animated core-loop ring arrive in Phase 5 (SPEC §8 "Landing page sections").
+import { HeroPreview } from "@/components/landing/HeroPreview";
+import { ModuleCards } from "@/components/landing/ModuleCards";
+import { AISection } from "@/components/landing/AISection";
+import { CoreLoopRing } from "@/components/landing/CoreLoopRing";
 
 const HEADLINE = ["Plan", "software", "projects", "with"];
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function LandingPage() {
   const router = useRouter();
@@ -27,101 +28,100 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="relative min-h-dvh overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] opacity-60"
-        style={{
-          background:
-            "radial-gradient(60% 50% at 30% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%), radial-gradient(40% 40% at 75% 10%, color-mix(in srgb, var(--primary-2) 14%, transparent), transparent 70%)",
-        }}
-      />
+    <div className="relative min-h-dvh overflow-x-clip">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[900px] overflow-hidden">
+        <div className="landing-aurora" />
+        <div className="landing-grid" />
+      </div>
 
-      <header className="relative mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
+      <header className="relative mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
         <Logo />
-        <div className="flex items-center gap-2">
+        <nav aria-label="Site" className="flex items-center gap-2">
           <Link href="/projects" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             Projects
           </Link>
           <ThemeToggle />
-        </div>
+        </nav>
       </header>
 
-      <main className="relative mx-auto max-w-[1200px] px-6">
-        <section className="pb-20 pt-20 sm:pt-28">
-          <h1 className="max-w-3xl text-[40px] font-semibold leading-[44px] tracking-[-0.03em] sm:text-display">
-            {HEADLINE.map((w, i) => (
-              <motion.span
-                key={w}
-                className="mr-[0.25em] inline-block"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: "easeOut", delay: i * 0.06 }}
-              >
-                {w}
-              </motion.span>
-            ))}
-            <motion.span
-              className="text-gradient inline-block"
-              initial={{ opacity: 0, y: 12 }}
+      <main className="relative mx-auto max-w-[1200px] px-4 sm:px-6">
+        <section className="grid items-center gap-12 pb-16 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:pb-24">
+          <div>
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: "easeOut", delay: HEADLINE.length * 0.06 }}
+              transition={{ duration: 0.4, ease }}
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-3 py-1 text-small text-muted backdrop-blur"
             >
-              confidence.
-            </motion.span>
-          </h1>
-          <motion.p
-            className="mt-5 max-w-2xl text-[16px] leading-[26px] text-muted"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.4 }}
-          >
-            Estimate with function points and COCOMO-II, schedule with the critical path, plan risks, track
-            earned value and measure quality — in one lightweight tool. AI suggests, formulas calculate, you
-            approve.
-          </motion.p>
-          <motion.div
-            className="mt-8 flex flex-wrap gap-3"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.5 }}
-          >
-            <Link href="/projects" className={buttonVariants({ variant: "primary", size: "lg" })}>
-              Open toolkit <ArrowRight />
-            </Link>
-            <Button size="lg" onClick={onLoadSample}>
-              <Sparkles /> Load sample project
-            </Button>
-          </motion.div>
+              <span className="size-1.5 rounded-full bg-success" /> Runs in your browser · data stays on your device
+            </motion.p>
+            <h1 className="max-w-3xl text-[40px] font-semibold leading-[44px] tracking-[-0.03em] sm:text-display">
+              {HEADLINE.map((w, i) => (
+                <motion.span
+                  key={w}
+                  className="mr-[0.25em] inline-block"
+                  initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ duration: 0.5, ease, delay: 0.08 + i * 0.07 }}
+                >
+                  {w}
+                </motion.span>
+              ))}
+              <motion.span
+                className="text-gradient inline-block"
+                initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.5, ease, delay: 0.08 + HEADLINE.length * 0.07 }}
+              >
+                confidence.
+              </motion.span>
+            </h1>
+            <motion.p
+              className="mt-5 max-w-xl text-[16px] leading-[26px] text-muted"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.45 }}
+            >
+              Estimates, schedules, risks and progress usually live in five different spreadsheets. PM Toolkit puts the textbook techniques —
+              function points, COCOMO-II, the critical path, RMMM and earned value — in one place, with the working shown.
+            </motion.p>
+            <motion.div
+              className="mt-8 flex flex-wrap gap-3"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.55, ease }}
+            >
+              <Link href="/projects" className={buttonVariants({ variant: "primary", size: "lg" })}>
+                Open toolkit <ArrowRight />
+              </Link>
+              <Button size="lg" onClick={onLoadSample}>
+                <Sparkles /> Load sample project
+              </Button>
+            </motion.div>
+          </div>
+          <HeroPreview />
         </section>
 
-        <section aria-label="Modules" className="grid gap-4 pb-24 sm:grid-cols-2 lg:grid-cols-4">
-          {MODULES.filter((m) => ["estimation", "schedule", "risks", "metrics"].includes(m.key)).map((m, i) => {
-            const Icon = m.icon;
-            return (
-              <motion.div
-                key={m.key}
-                className="card p-5 transition-transform duration-150 hover:-translate-y-px"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: 0.6 + i * 0.04 }}
-              >
-                <span
-                  className="grid size-9 place-items-center rounded-lg"
-                  style={{ color: m.accent, background: `color-mix(in srgb, ${m.accent} 12%, transparent)` }}
-                >
-                  <Icon className="size-[18px]" />
-                </span>
-                <h2 className="mt-4 text-h3">{m.label}</h2>
-                <p className="mt-1 text-muted">{m.blurb}</p>
-              </motion.div>
-            );
-          })}
+        <ModuleCards />
+        <AISection />
+        <CoreLoopRing />
+
+        <section className="my-16 overflow-hidden rounded-2xl border border-border bg-surface p-8 text-center sm:p-12">
+          <h2 className="text-h1">See it with a real project</h2>
+          <p className="mx-auto mt-2 max-w-xl text-muted">QuickBite is a fully worked example: estimates, a schedule running behind, risks, a quote and metrics.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button size="lg" variant="primary" onClick={onLoadSample}>
+              <Sparkles /> Load sample project
+            </Button>
+            <Link href="/projects" className={buttonVariants({ size: "lg" })}>
+              Start from scratch
+            </Link>
+          </div>
         </section>
       </main>
 
       <footer className="relative border-t border-border">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-2 px-6 py-6 text-small font-normal text-muted">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-2 px-4 py-6 text-small font-normal text-muted sm:px-6">
           <span>22CS710 Software Project Management · Team: Member 1, Member 2, Member 3, Member 4</span>
           <span>
             Techniques from Pressman &amp; Maxim, <em>Software Engineering: A Practitioner&apos;s Approach</em>, 8th ed.

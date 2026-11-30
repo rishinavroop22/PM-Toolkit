@@ -53,7 +53,7 @@ export function DropdownMenuCheckboxItem({
     >
       <span className="absolute left-2 grid size-3.5 place-items-center rounded border border-muted/60 data-[state=checked]:border-primary">
         <P.ItemIndicator>
-          <Check className="size-3 text-primary" />
+          <Check className="size-3 text-primary-fg" />
         </P.ItemIndicator>
       </span>
       {children}

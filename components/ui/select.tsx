@@ -62,7 +62,7 @@ export function SelectItem({
       {...props}
     >
       <SelectPrimitive.ItemIndicator className="absolute left-2">
-        <Check className="size-3.5 text-primary" />
+        <Check className="size-3.5 text-primary-fg" />
       </SelectPrimitive.ItemIndicator>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>

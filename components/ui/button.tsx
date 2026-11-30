@@ -15,7 +15,7 @@ export const buttonVariants = cva(
         ghost: "text-muted hover:text-text hover:bg-surface-2",
         outline: "border border-border text-text hover:bg-surface-2",
         danger: "bg-danger text-white hover:bg-[color-mix(in_srgb,var(--danger)_88%,white)]",
-        link: "text-primary underline-offset-4 hover:underline px-0",
+        link: "text-primary-fg underline-offset-4 hover:underline px-0",
       },
       size: {
         sm: "h-8 px-3",

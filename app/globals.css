@@ -14,19 +14,22 @@
   --muted: #5b6478;
   --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
 
-  /* brand & semantic (both themes) */
-  --primary: #4c6fff;
+  /* brand & semantic. Light values are darkened so text in these colours meets WCAG AA (≥ 4.5:1);
+     .dark restores the brighter steps, which pass on the dark surfaces. --primary is the fill
+     (white text on it ≥ 5:1); --primary-fg is primary used as text. */
+  --primary: #3d5ef5;
+  --primary-fg: #3355ee;
   --primary-2: #22d3ee;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
+  --success: #047857;
+  --warning: #a14c08;
+  --danger: #c81e1e;
 
   /* module accents */
   --accent-estimation: #4c6fff;
   --accent-schedule: #8b5cf6;
-  --accent-risks: #f59e0b;
+  --accent-risks: #b45309;
   --accent-metrics: #10b981;
-  --accent-ai: #22d3ee;
+  --accent-ai: #0b6f88;
 
   /* Chart categorical slots, fixed order. Validated with the dataviz palette checker
      (light on #fff; aqua < 3:1 contrast → charts always direct-label or offer a table). */
@@ -49,6 +52,12 @@
   --text: #e6eaf2;
   --muted: #8a96b0;
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --primary-fg: #7a93ff;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --accent-risks: #f59e0b;
+  --accent-ai: #22d3ee;
   /* dark chart steps, validated against #121a2e */
   --series-1: #5b7bff;
   --series-2: #e86a3a;
@@ -67,6 +76,7 @@
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
   --color-primary-2: var(--primary-2);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -207,6 +217,37 @@
   animation: ai-spin 4s linear infinite;
 }
 
+/* Landing: slow aurora mesh + faint grid (SPEC §8). */
+.landing-aurora {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 900px;
+  filter: blur(60px);
+  opacity: 0.55;
+  background:
+    radial-gradient(40% 35% at 25% 20%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 70%),
+    radial-gradient(35% 30% at 75% 15%, color-mix(in srgb, var(--primary-2) 32%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 55% 55%, color-mix(in srgb, var(--accent-schedule) 28%, transparent), transparent 70%);
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+}
+:root:not(.dark) .landing-aurora {
+  opacity: 0.35;
+}
+@keyframes aurora-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(4%, 3%, 0) rotate(6deg) scale(1.08); }
+  100% { transform: translate3d(-3%, 5%, 0) rotate(-4deg) scale(1.02); }
+}
+.landing-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(70% 60% at 50% 20%, black, transparent 75%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -226,6 +267,12 @@
   --text: #0f172a;
   --muted: #5b6478;
   --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+  --primary-fg: #3355ee;
+  --success: #047857;
+  --warning: #a14c08;
+  --danger: #c81e1e;
+  --accent-risks: #b45309;
+  --accent-ai: #0b6f88;
   --series-1: #4c6fff;
   --series-2: #eb6834;
   --series-3: #1baf7a;

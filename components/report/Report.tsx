@@ -31,6 +31,9 @@ const METHOD_LABEL: Record<string, string> = {
   fp: "function points",
   loc: "LOC (three-point)",
   cocomo: "COCOMO-II",
+  sweq: "the software equation",
+  ucp: "use case points",
+  oo: "OO estimation (Lorenz & Kidd)",
   custom: "a custom value",
 };
 const STATUS_LABEL = { open: "Open", monitoring: "Monitoring", occurred: "Occurred", closed: "Closed" } as const;

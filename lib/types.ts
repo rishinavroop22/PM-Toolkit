@@ -81,7 +81,7 @@ export interface DecisionNode {
   children: DecisionNode[];
 }
 
-export type EstimationMethod = "average" | "fp" | "loc" | "cocomo" | "custom";
+export type EstimationMethod = "average" | "fp" | "loc" | "cocomo" | "sweq" | "ucp" | "oo" | "custom";
 
 export interface EstimationData {
   fp: { items: FPItem[]; gsc: number[]; fpPerPM: number };

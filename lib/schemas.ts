@@ -90,7 +90,7 @@ const estimation = z.object({
     .optional(),
   makeBuy: decisionNode.optional(),
   agreed: z
-    .object({ effortPM: nonNeg, method: z.enum(["average", "fp", "loc", "cocomo", "custom"]) })
+    .object({ effortPM: nonNeg, method: z.enum(["average", "fp", "loc", "cocomo", "sweq", "ucp", "oo", "custom"]) })
     .optional(),
 });
 

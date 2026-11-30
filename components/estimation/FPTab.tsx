@@ -307,7 +307,7 @@ export function FPTab() {
         >
           <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
             {GSC.map((g, i) => (
-              <li key={g.name} className="flex items-center gap-3">
+              <li key={g.name} className="flex min-w-0 items-center gap-3">
                 <label htmlFor={`gsc-${i}`} className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
                   <span className="w-5 shrink-0 font-mono text-small text-muted">{i + 1}</span>
                   <span className="truncate">{g.name}</span>
@@ -329,7 +329,7 @@ export function FPTab() {
                       d.estimation.fp.gsc[i] = Number(e.target.value);
                     })
                   }
-                  className="w-28 accent-[var(--primary)]"
+                  className="w-20 accent-[var(--primary)] sm:w-28"
                 />
                 <span className="w-4 text-right font-mono text-[13px] tabular-nums">{fp.gsc[i] ?? 0}</span>
                 {(() => {
@@ -345,9 +345,9 @@ export function FPTab() {
                         AI {h.rating}
                       </button>
                     </Tooltip>
-                  ) : (
+                  ) : gscHints.length > 0 ? (
                     <span className="w-[38px]" aria-hidden />
-                  );
+                  ) : null;
                 })()}
               </li>
             ))}

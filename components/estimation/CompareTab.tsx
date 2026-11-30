@@ -18,7 +18,7 @@ import { formatCurrency, formatNumber } from "@/lib/format";
 import type { EstimationMethod } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const PICKABLE: EstimationMethod[] = ["average", "fp", "loc", "cocomo", "custom"];
+const PICKABLE: EstimationMethod[] = ["average", "fp", "loc", "cocomo", "sweq", "ucp", "oo", "custom"];
 
 export function CompareTab() {
   const { project, mutate } = useProject();
@@ -47,6 +47,9 @@ export function CompareTab() {
     fp: "Function points",
     loc: "LOC (three-point)",
     cocomo: "COCOMO-II",
+    sweq: "Software equation",
+    ucp: "Use case points",
+    oo: "OO (Lorenz & Kidd)",
     custom: "Custom value",
   };
   const available = PICKABLE.filter((m) => m === "average" || m === "custom" || Number.isFinite(optionPM(m)));

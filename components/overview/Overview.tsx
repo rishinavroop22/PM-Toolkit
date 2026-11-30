@@ -138,7 +138,7 @@ export function Overview() {
       <div className="flex flex-col gap-6">
         <CoreLoop steps={steps} />
 
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+        <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
           {kpis.map((k, i) => (
             <motion.li
               key={i}

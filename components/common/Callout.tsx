@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 type Tone = "info" | "warning" | "danger" | "success";
 
 const styles: Record<Tone, { cls: string; Icon: typeof Info }> = {
-  info: { cls: "border-primary/25 bg-primary/8 text-text [&_svg]:text-primary", Icon: Info },
+  info: { cls: "border-primary/25 bg-primary/8 text-text [&_svg]:text-primary-fg", Icon: Info },
   warning: { cls: "border-warning/30 bg-warning/10 text-text [&_svg]:text-warning", Icon: TriangleExclamationPoint },
   danger: { cls: "border-danger/30 bg-danger/10 text-text [&_svg]:text-danger", Icon: CircleAlert },
   success: { cls: "border-success/30 bg-success/10 text-text [&_svg]:text-success", Icon: CircleCheck },

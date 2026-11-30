@@ -1,8 +1,6 @@
 "use client";
 
-import { Construction } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MODULES } from "@/components/shell/nav";
 import { useTabParam } from "@/components/common/useTabParam";
@@ -11,6 +9,9 @@ import { LOCTab } from "@/components/estimation/LOCTab";
 import { CocomoTab } from "@/components/estimation/CocomoTab";
 import { SoftwareEqTab } from "@/components/estimation/SoftwareEqTab";
 import { CompareTab } from "@/components/estimation/CompareTab";
+import { UCPTab } from "@/components/estimation/UCPTab";
+import { OOTab } from "@/components/estimation/OOTab";
+import { MakeBuyTab } from "@/components/estimation/MakeBuyTab";
 
 const TABS = [
   { value: "fp", label: "FP" },
@@ -22,14 +23,6 @@ const TABS = [
   { value: "makebuy", label: "Make/Buy" },
   { value: "compare", label: "Compare" },
 ];
-
-function Later({ what }: { what: string }) {
-  return (
-    <EmptyState icon={Construction} accent="var(--accent-estimation)" title={`${what} — coming in Phase 5`}>
-      The calculation is already built and tested; the screen arrives with the Phase 5 extras.
-    </EmptyState>
-  );
-}
 
 export default function EstimationPage() {
   const mod = MODULES.find((m) => m.key === "estimation")!;
@@ -49,9 +42,9 @@ export default function EstimationPage() {
         <TabsContent value="loc"><LOCTab /></TabsContent>
         <TabsContent value="cocomo"><CocomoTab /></TabsContent>
         <TabsContent value="sweq"><SoftwareEqTab /></TabsContent>
-        <TabsContent value="ucp"><Later what="Use Case Points" /></TabsContent>
-        <TabsContent value="oo"><Later what="OO estimation" /></TabsContent>
-        <TabsContent value="makebuy"><Later what="Make/Buy decision tree" /></TabsContent>
+        <TabsContent value="ucp"><UCPTab /></TabsContent>
+        <TabsContent value="oo"><OOTab /></TabsContent>
+        <TabsContent value="makebuy"><MakeBuyTab /></TabsContent>
         <TabsContent value="compare"><CompareTab /></TabsContent>
       </Tabs>
     </>

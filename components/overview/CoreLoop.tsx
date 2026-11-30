@@ -81,7 +81,7 @@ export function CoreLoop({ steps }: { steps: LoopStep[] }) {
                     s.done
                       ? "border-primary bg-primary text-white"
                       : i === next
-                        ? "border-primary bg-surface text-primary"
+                        ? "border-primary bg-surface text-primary-fg"
                         : "border-border bg-surface text-muted group-hover:border-muted",
                   )}
                 >

@@ -49,21 +49,25 @@ export function ResultCard({
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div className={cn("card flex flex-col p-4", emphasis && "border-[color-mix(in_srgb,var(--primary)_40%,var(--border))]", className)}>
+    <div className={cn("card @container flex min-w-0 flex-col p-4", emphasis && "border-[color-mix(in_srgb,var(--primary)_40%,var(--border))]", className)}>
       <div className="flex items-start justify-between gap-2">
         <span className="text-small text-muted">{label}</span>
         {badge}
       </div>
       <div className="mt-1.5 flex items-baseline gap-1.5">
-        <AnimatedNumber
-          value={value}
-          format={format}
-          className={cn(
-            "font-mono font-semibold tabular-nums tracking-[-0.02em]",
-            emphasis ? "text-[30px] leading-9" : "text-[22px] leading-7",
-            toneClass[tone],
-          )}
-        />
+        {/* Font size caps at the design size but shrinks with the card width (container query) by the figure's
+            length, so long values like ₹23,16,634 never overflow a narrow tile while short ones stay full size. */}
+        <span style={{ fontSize: `min(${emphasis ? 30 : 22}px, ${(100 / ((format(value).length + (unit ? unit.length + 1 : 0)) * 0.62)).toFixed(1)}cqw)` }}>
+          <AnimatedNumber
+            value={value}
+            format={format}
+            className={cn(
+              "font-mono font-semibold tabular-nums tracking-[-0.02em]",
+              emphasis ? "leading-9" : "leading-7",
+              toneClass[tone],
+            )}
+          />
+        </span>
         {unit && <span className="text-small text-muted">{unit}</span>}
       </div>
       {hint && <div className="mt-1 text-small font-normal text-muted">{hint}</div>}

@@ -38,11 +38,13 @@ function SavedIndicator() {
         >
           {saving ? (
             <>
-              <LoaderCircle className="size-3.5 animate-spin" /> Saving…
+              <LoaderCircle className="size-3.5 animate-spin" /> <span className="hidden sm:inline">Saving…</span>
+              <span className="sr-only sm:hidden">Saving</span>
             </>
           ) : (
             <>
-              <CloudCheck className="size-3.5 text-success" /> Saved locally
+              <CloudCheck className="size-3.5 text-success" /> <span className="hidden sm:inline">Saved locally</span>
+              <span className="sr-only sm:hidden">Saved locally</span>
             </>
           )}
         </motion.span>
@@ -59,22 +61,22 @@ export function TopBar({ projectId }: { projectId: string }) {
   const { enabled: ai, model } = useAIStatus();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-bg/80 px-6 backdrop-blur-md print:hidden">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/80 px-4 backdrop-blur-md sm:gap-4 sm:px-6 print:hidden">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-        <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
-          <li>
+        <ol className="flex min-w-0 items-center gap-1.5 overflow-hidden text-[13px]">
+          <li className="hidden sm:block">
             <Link href="/projects" className="text-muted transition-colors hover:text-text">
               Projects
             </Link>
           </li>
-          <ChevronRight className="size-3.5 shrink-0 text-muted/60" aria-hidden />
+          <ChevronRight className="hidden size-3.5 shrink-0 text-muted/60 sm:block" aria-hidden />
           <li className="min-w-0">
             <Link href={base} className="block truncate text-muted transition-colors hover:text-text">
               {projectName}
             </Link>
           </li>
           <ChevronRight className="size-3.5 shrink-0 text-muted/60" aria-hidden />
-          <li className="font-medium" aria-current="page">
+          <li className="shrink-0 font-medium" aria-current="page">
             {mod.label}
           </li>
         </ol>

@@ -32,7 +32,7 @@ export const MODULES: ModuleNavItem[] = [
     segment: "estimation",
     icon: Calculator,
     accent: "var(--accent-estimation)",
-    blurb: "Function points, LOC, COCOMO-II, Software Equation — then compare and agree.",
+    blurb: "Function points, LOC, COCOMO-II, software equation, use case points and OO — then compare, agree and decide make or buy.",
   },
   {
     key: "schedule",

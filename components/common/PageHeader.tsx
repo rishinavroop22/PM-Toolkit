@@ -20,7 +20,7 @@ export function PageHeader({
     <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-4", className)}>
       <div className="flex min-w-0 items-start gap-4">
         <span
-          className="grid size-11 shrink-0 place-items-center rounded-xl border"
+          className="hidden size-11 shrink-0 place-items-center rounded-xl border sm:grid"
           style={{
             color: accent,
             borderColor: `color-mix(in srgb, ${accent} 30%, transparent)`,

@@ -34,7 +34,7 @@ export function ProjectSwitcher({ projectId, collapsed }: { projectId: string; c
         )}
         aria-label="Switch project"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary/15 font-mono text-[11px] font-semibold text-primary">
+        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary/15 font-mono text-[11px] font-semibold text-primary-fg">
           {initials}
         </span>
         {!collapsed && (
@@ -54,7 +54,7 @@ export function ProjectSwitcher({ projectId, collapsed }: { projectId: string; c
         {projects.map((p) => (
           <DropdownMenuItem key={p.id} onSelect={() => router.push(`/p/${p.id}`)}>
             <span className="min-w-0 flex-1 truncate">{p.name}</span>
-            {p.id === projectId && <Check className="!text-primary" />}
+            {p.id === projectId && <Check className="!text-primary-fg" />}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
