@@ -17,6 +17,7 @@ import { computeCPM, dateToOffset, type CPMResult } from "./calc/cpm";
 import { computeEVA, evaFromTasks, type EVAResult } from "./calc/eva";
 import { computeExposure, type ExposureResult } from "./calc/risk";
 import { baselineAverages, computeMetrics, type BaselineAverages, type MetricsResult } from "./calc/metrics";
+import { checkSchedule, computeQuote, type QuoteResult, type ScheduleCheck } from "./calc/quote";
 import type { Risk } from "./types";
 
 export interface EstimationDerived {
@@ -136,4 +137,29 @@ export function deriveMetrics(p: Project, est: EstimationDerived): MetricsResult
 
 export function deriveBaselines(baselines: readonly Baseline[]): BaselineAverages {
   return baselineAverages(baselines);
+}
+
+export interface ProjectDerived {
+  est: EstimationDerived;
+  sched: ScheduleDerived;
+  risks: ExposureResult<Risk>;
+  metrics: MetricsResult | null;
+  /** Null until an estimate is agreed (base cost needs agreed effort). */
+  quote: QuoteResult | null;
+  /** CPM plan vs COCOMO-II TDEV; null without both a valid schedule and a post-architecture estimate. */
+  scheduleCheck: ScheduleCheck | null;
+}
+
+/** Everything the Overview and Report need, computed once. */
+export function deriveProject(p: Project): ProjectDerived {
+  const est = deriveEstimation(p);
+  const sched = deriveSchedule(p);
+  const risks = deriveRisks(p);
+  const metrics = deriveMetrics(p, est);
+  const quote = Number.isFinite(est.baseCost) ? computeQuote(est.baseCost, risks.managedExposure) : null;
+  const scheduleCheck =
+    sched.cpm.ok && sched.cpm.duration > 0 && est.cocomo?.kind === "post"
+      ? checkSchedule(sched.cpm.duration, p.durationUnit, est.cocomo.result.tdev, est.cocomo.result.pm)
+      : null;
+  return { est, sched, risks, metrics, quote, scheduleCheck };
 }

@@ -6,6 +6,7 @@ import { FolderOpen } from "lucide-react";
 import { toast } from "sonner";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { TopBar } from "@/components/shell/TopBar";
+import { OPEN_SETTINGS_EVENT } from "@/components/shell/CommandPalette";
 import { ProjectSettingsDialog } from "@/components/shell/ProjectSettingsDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import { buttonVariants } from "@/components/ui/button";
@@ -50,6 +51,12 @@ export default function ProjectLayout({
   const [collapsed, setCollapsed] = useSidebarCollapsed();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  useEffect(() => {
+    const open = () => setSettingsOpen(true);
+    window.addEventListener(OPEN_SETTINGS_EVENT, open);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open);
+  }, []);
+
   if (!hydrated) {
     return <div className="h-dvh bg-bg" aria-busy="true" />;
   }
@@ -82,7 +89,7 @@ export default function ProjectLayout({
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar projectId={id} />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8 lg:px-8 print:max-w-none print:p-0">{children}</main>
       </div>
       <ProjectSettingsDialog
         open={settingsOpen}

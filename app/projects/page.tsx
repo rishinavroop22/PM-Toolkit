@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import { selectProjectList, useProjects } from "@/lib/store/projects";
+import { exportProjectFile, importProjectFile } from "@/lib/projectFiles";
 import { useHydrated } from "@/lib/store/useHydrated";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -43,33 +44,17 @@ const TYPE_LABEL: Record<Project["type"], string> = {
   other: "Other",
 };
 
-function downloadJSON(filename: string, text: string) {
-  const blob = new Blob([text], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function slug(s: string) {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "project";
-}
-
 export default function ProjectsPage() {
   const router = useRouter();
   const hydrated = useHydrated();
   const projects = useProjects(useShallow(selectProjectList));
-  const { createProject, deleteProject, duplicateProject, loadSample, importProject, exportProject } =
+  const { createProject, deleteProject, duplicateProject, loadSample } =
     useProjects(
       useShallow((s) => ({
         createProject: s.createProject,
         deleteProject: s.deleteProject,
         duplicateProject: s.duplicateProject,
         loadSample: s.loadSample,
-        importProject: s.importProject,
-        exportProject: s.exportProject,
       })),
     );
   const [createOpen, setCreateOpen] = useState(false);
@@ -90,24 +75,13 @@ export default function ProjectsPage() {
   };
 
   const onImportFile = async (file: File) => {
-    try {
-      const json = JSON.parse(await file.text());
-      const res = importProject(json);
-      if (res.ok) {
-        toast.success(`Imported “${file.name}”`);
-      } else {
-        toast.error(res.error);
-      }
-    } catch {
-      toast.error("That file isn't valid JSON.");
-    }
+    const res = await importProjectFile(file);
+    if (res.ok) toast.success(`Imported “${file.name}”`);
+    else toast.error(res.error);
   };
 
   const onExport = (p: Project) => {
-    const text = exportProject(p.id);
-    if (!text) return;
-    downloadJSON(`${slug(p.name)}.pmtk.json`, text);
-    toast.success("Project exported");
+    if (exportProjectFile(p.id)) toast.success("Project exported");
   };
 
   return (

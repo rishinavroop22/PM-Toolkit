@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
 import { Check, Scale } from "lucide-react";
 import { useProject } from "@/components/common/useProject";
 import { ResultCard } from "@/components/common/ResultCard";
@@ -9,7 +8,7 @@ import { SectionCard } from "@/components/common/SectionCard";
 import { NumberInput } from "@/components/common/NumberInput";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Callout } from "@/components/common/Callout";
-import { ChartTooltip, axisProps } from "@/components/common/ChartTooltip";
+import { EffortChart } from "./EffortChart";
 import { fmt } from "@/components/common/fmt";
 import { tm, tn } from "@/components/common/Tex";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +50,6 @@ export function CompareTab() {
     custom: "Custom value",
   };
   const available = PICKABLE.filter((m) => m === "average" || m === "custom" || Number.isFinite(optionPM(m)));
-  const chartData = d.methods.map((m) => ({ ...m, value: Number.isFinite(m.effortPM) ? +m.effortPM.toFixed(2) : 0 }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -77,52 +75,7 @@ export function CompareTab() {
           title="Effort by method"
           description="Person-months. The dashed line is the mean of the methods that count."
         >
-          <figure>
-            <div className="h-64" aria-hidden>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} layout="vertical" margin={{ top: 20, right: 48, bottom: 4, left: 8 }} barCategoryGap={10}>
-                  <CartesianGrid horizontal={false} stroke="var(--grid)" />
-                  <XAxis type="number" {...axisProps} />
-                  <YAxis type="category" dataKey="label" width={150} {...axisProps} axisLine={false} />
-                  <RTooltip
-                    cursor={{ fill: "var(--surface-2)", opacity: 0.6 }}
-                    content={({ active, payload }) =>
-                      active && payload?.[0] ? (
-                        <ChartTooltip
-                          title={payload[0].payload.label}
-                          rows={[{ label: "Effort", value: `${formatNumber(payload[0].payload.effortPM, 2)} PM` }]}
-                        />
-                      ) : null
-                    }
-                  />
-                  {Number.isFinite(rec.mean) && (
-                    <ReferenceLine
-                      x={rec.mean}
-                      stroke="var(--muted)"
-                      strokeDasharray="4 4"
-                      label={{ value: `mean ${formatNumber(rec.mean, 2)}`, position: "top", fill: "var(--muted)", fontSize: 11 }}
-                    />
-                  )}
-                  <Bar
-                    dataKey="value"
-                    fill="var(--series-1)"
-                    radius={[0, 4, 4, 0]}
-                    maxBarSize={22}
-                    animationDuration={600}
-                    label={{ position: "right", fill: "var(--muted)", fontSize: 11, formatter: (v: unknown) => formatNumber(Number(v), 1) }}
-                  >
-                    {chartData.map((m) => (
-                      <Cell key={m.method} fill={m.excluded ? "var(--axis)" : "var(--series-1)"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <figcaption className="sr-only">
-              {d.methods.map((m) => `${m.label}: ${formatNumber(m.effortPM, 2)} person-months`).join("; ")}. Mean{" "}
-              {formatNumber(rec.mean, 2)}.
-            </figcaption>
-          </figure>
+          <EffortChart methods={d.methods} mean={rec.mean} />
 
           <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
             {[

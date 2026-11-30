@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useProjects } from "@/lib/store/projects";
 import { useHydrated } from "@/lib/store/useHydrated";
+import { CommandPalette } from "./CommandPalette";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const theme = useProjects((s) => s.theme);
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={250}>
         {children}
+        {hydrated && <CommandPalette />}
         <Toaster
           theme={theme}
           position="bottom-right"

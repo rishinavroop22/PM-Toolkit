@@ -8,6 +8,7 @@ import { ChevronRight, CloudCheck, LoaderCircle, Sparkles } from "lucide-react";
 import { useProjects } from "@/lib/store/projects";
 import { MODULES } from "./nav";
 import { ThemeToggle } from "./ThemeToggle";
+import { OPEN_PALETTE_EVENT } from "./CommandPalette";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -117,10 +118,15 @@ export function TopBar({ projectId }: { projectId: string }) {
         </span>
       </Tooltip>
 
-      <Tooltip side="bottom" content="Command palette — arrives in Phase 3">
-        <kbd className="hidden items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted md:flex">
+      <Tooltip side="bottom" content="Command palette — jump to any module or action">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+          aria-label="Open command palette (Ctrl+K)"
+          className="hidden items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted transition-colors hover:text-text md:flex"
+        >
           Ctrl K
-        </kbd>
+        </button>
       </Tooltip>
 
       <ThemeToggle />

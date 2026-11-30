@@ -1,17 +1,17 @@
-import { ModuleStub } from "@/components/common/ModuleStub";
+"use client";
+
+import { PageHeader } from "@/components/common/PageHeader";
+import { MODULES } from "@/components/shell/nav";
+import { Report } from "@/components/report/Report";
 
 export default function ReportPage() {
+  const mod = MODULES.find((m) => m.key === "report")!;
   return (
-    <ModuleStub
-      moduleKey="report"
-      tabs={[
-        {
-          value: "report",
-          label: "Printable report",
-          phase: 3,
-          summary: "A print-optimised A4 report of every module, with an editable executive summary.",
-        },
-      ]}
-    />
+    <>
+      <div className="print:hidden">
+        <PageHeader icon={mod.icon} accent={mod.accent} title={mod.label} description={mod.blurb} />
+      </div>
+      <Report />
+    </>
   );
 }

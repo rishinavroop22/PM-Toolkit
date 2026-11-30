@@ -115,6 +115,8 @@ export function createQuickBite(): Project {
         scaleFactors: { ...nominalScaleFactors(), PREC: "H", FLEX: "H", TEAM: "H" },
         effortMultipliers: { ...nominalEffortMultipliers(), ACAP: "H", PCAP: "H", TOOL: "H" },
       },
+      // Agreed = average of FP, LOC and COCOMO-II (§10 reconcile: mean ≈ 33.94 PM); recomputed live from the methods.
+      agreed: { method: "average", effortPM: 33.94 },
     },
     schedule: {
       tasks: quickbiteTasks(),

@@ -47,7 +47,7 @@ export function Gantt({
   const showStatus = statusT !== undefined && statusT >= 0 && statusT <= span;
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto overflow-y-hidden">
       <div className={cn("grid", compact ? "min-w-[480px] grid-cols-[120px_1fr]" : "min-w-[760px] grid-cols-[220px_1fr]")}>
         {/* header */}
         <div className="border-b border-border pb-2 text-small text-muted">Task</div>
