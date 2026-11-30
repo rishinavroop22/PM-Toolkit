@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { DropdownMenu as P } from "radix-ui";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const DropdownMenu = P.Root;
@@ -34,6 +35,29 @@ export function DropdownMenuItem({ className, ...props }: React.ComponentProps<t
       )}
       {...props}
     />
+  );
+}
+
+export function DropdownMenuCheckboxItem({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof P.CheckboxItem>) {
+  return (
+    <P.CheckboxItem
+      className={cn(
+        "relative flex cursor-default select-none items-center gap-2 rounded-md py-1.5 pl-7 pr-2 text-[13px] outline-none data-[highlighted]:bg-surface-2 data-[disabled]:opacity-40",
+        className,
+      )}
+      {...props}
+    >
+      <span className="absolute left-2 grid size-3.5 place-items-center rounded border border-muted/60 data-[state=checked]:border-primary">
+        <P.ItemIndicator>
+          <Check className="size-3 text-primary" />
+        </P.ItemIndicator>
+      </span>
+      {children}
+    </P.CheckboxItem>
   );
 }
 

@@ -7,6 +7,8 @@ import { createEmptyProject, type NewProjectInput } from "../defaults";
 import { createQuickBite } from "../sample/quickbite";
 import { projectFileSchema } from "../schemas";
 import { newId, nowISO } from "../utils";
+import { baselineAverages } from "../calc/metrics";
+import { round } from "../calc/util";
 
 export type Theme = "dark" | "light";
 
@@ -19,6 +21,8 @@ interface ProjectsState {
 
   createProject: (input: NewProjectInput) => ID;
   updateProject: (id: ID, updater: (p: Project) => Project) => void;
+  /** Edit a deep copy in place: mutateProject(id, (d) => { d.estimation.fp.fpPerPM = 7 }). */
+  mutateProject: (id: ID, recipe: (draft: Project) => void) => void;
   patchProject: (id: ID, patch: Partial<Project>) => void;
   deleteProject: (id: ID) => void;
   duplicateProject: (id: ID) => ID | null;
@@ -52,6 +56,10 @@ export const useProjects = create<ProjectsState>()(
 
       createProject: (input) => {
         const p = createEmptyProject(input);
+        // Close the loop: new estimates start from the baseline productivity averages.
+        const avg = baselineAverages(get().baselines);
+        if (Number.isFinite(avg.locPerPM) && avg.locPerPM > 0) p.estimation.loc.locPerPM = round(avg.locPerPM, 0);
+        if (Number.isFinite(avg.fpPerPM) && avg.fpPerPM > 0) p.estimation.fp.fpPerPM = round(avg.fpPerPM, 2);
         set((s) => touch(s, p));
         return p.id;
       },
@@ -60,6 +68,14 @@ export const useProjects = create<ProjectsState>()(
         const current = get().projects[id];
         if (!current) return;
         set((s) => touch(s, updater(current)));
+      },
+
+      mutateProject: (id, recipe) => {
+        const current = get().projects[id];
+        if (!current) return;
+        const draft = structuredClone(current);
+        recipe(draft);
+        set((s) => touch(s, draft));
       },
 
       patchProject: (id, patch) => get().updateProject(id, (p) => ({ ...p, ...patch })),

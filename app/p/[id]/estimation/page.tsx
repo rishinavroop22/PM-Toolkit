@@ -1,19 +1,59 @@
-import { ModuleStub } from "@/components/common/ModuleStub";
+"use client";
+
+import { Construction } from "lucide-react";
+import { PageHeader } from "@/components/common/PageHeader";
+import { EmptyState } from "@/components/common/EmptyState";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MODULES } from "@/components/shell/nav";
+import { useTabParam } from "@/components/common/useTabParam";
+import { FPTab } from "@/components/estimation/FPTab";
+import { LOCTab } from "@/components/estimation/LOCTab";
+import { CocomoTab } from "@/components/estimation/CocomoTab";
+import { SoftwareEqTab } from "@/components/estimation/SoftwareEqTab";
+import { CompareTab } from "@/components/estimation/CompareTab";
+
+const TABS = [
+  { value: "fp", label: "FP" },
+  { value: "loc", label: "LOC" },
+  { value: "cocomo", label: "COCOMO-II" },
+  { value: "sweq", label: "Software Eq." },
+  { value: "ucp", label: "Use Case Pts" },
+  { value: "oo", label: "OO" },
+  { value: "makebuy", label: "Make/Buy" },
+  { value: "compare", label: "Compare" },
+];
+
+function Later({ what }: { what: string }) {
+  return (
+    <EmptyState icon={Construction} accent="var(--accent-estimation)" title={`${what} — coming in Phase 5`}>
+      The calculation is already built and tested; the screen arrives with the Phase 5 extras.
+    </EmptyState>
+  );
+}
 
 export default function EstimationPage() {
+  const mod = MODULES.find((m) => m.key === "estimation")!;
+  const [tab, setTab] = useTabParam(TABS.map((t) => t.value));
   return (
-    <ModuleStub
-      moduleKey="estimation"
-      tabs={[
-        { value: "fp", label: "FP", phase: 2, summary: "Count EI/EO/EQ/ILF/EIF items, rate the 14 general system characteristics, get FP, effort and cost." },
-        { value: "loc", label: "LOC", phase: 2, summary: "Three-point (optimistic / likely / pessimistic) size per module, then effort and cost." },
-        { value: "cocomo", label: "COCOMO-II", phase: 2, summary: "Post-architecture (scale factors + effort multipliers) and application-composition (object points)." },
-        { value: "sweq", label: "Software Eq.", phase: 2, summary: "Putnam's software equation: minimum development time and effort." },
-        { value: "ucp", label: "Use Case Pts", phase: 5, summary: "Use case points with technical and environmental factors." },
-        { value: "oo", label: "OO", phase: 5, summary: "Lorenz & Kidd class-based estimation." },
-        { value: "makebuy", label: "Make/Buy", phase: 5, summary: "Decision tree of build / reuse / buy / contract with expected costs." },
-        { value: "compare", label: "Compare", phase: 2, summary: "Side-by-side estimates, spread warning, and the agreed estimate that feeds the quote." },
-      ]}
-    />
+    <>
+      <PageHeader icon={mod.icon} accent={mod.accent} title={mod.label} description={mod.blurb} />
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList aria-label="Estimation methods">
+          {TABS.map((t) => (
+            <TabsTrigger key={t.value} value={t.value}>
+              {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="fp"><FPTab /></TabsContent>
+        <TabsContent value="loc"><LOCTab /></TabsContent>
+        <TabsContent value="cocomo"><CocomoTab /></TabsContent>
+        <TabsContent value="sweq"><SoftwareEqTab /></TabsContent>
+        <TabsContent value="ucp"><Later what="Use Case Points" /></TabsContent>
+        <TabsContent value="oo"><Later what="OO estimation" /></TabsContent>
+        <TabsContent value="makebuy"><Later what="Make/Buy decision tree" /></TabsContent>
+        <TabsContent value="compare"><CompareTab /></TabsContent>
+      </Tabs>
+    </>
   );
 }

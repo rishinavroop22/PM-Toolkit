@@ -146,6 +146,7 @@ export const projectSchema = z.object({
   }),
   risks: z.array(risk),
   riskCutoff: z.number().int().min(0),
+  riskSort: z.enum(["exposure", "pressman"]).optional(),
   metrics: z
     .object({
       errorsBeforeRelease: nonNeg,

@@ -115,7 +115,6 @@ export function createQuickBite(): Project {
         scaleFactors: { ...nominalScaleFactors(), PREC: "H", FLEX: "H", TEAM: "H" },
         effortMultipliers: { ...nominalEffortMultipliers(), ACAP: "H", PCAP: "H", TOOL: "H" },
       },
-      softwareEquation: { loc: 14700, B: 0.16, P: 28000 },
     },
     schedule: {
       tasks: quickbiteTasks(),

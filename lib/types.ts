@@ -180,6 +180,7 @@ export interface Project {
   schedule: ScheduleData;
   risks: Risk[];
   riskCutoff: number;
+  riskSort?: "exposure" | "pressman"; // order the cutoff line applies to (default exposure)
   metrics?: ProjectMetricsInput;
   aiNotes?: { statusExplanation?: AIText; reportSummary?: AIText };
 }

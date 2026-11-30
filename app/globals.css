@@ -28,6 +28,15 @@
   --accent-metrics: #10b981;
   --accent-ai: #22d3ee;
 
+  /* Chart categorical slots, fixed order. Validated with the dataviz palette checker
+     (light on #fff; aqua < 3:1 contrast → charts always direct-label or offer a table). */
+  --series-1: #4c6fff;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #8b5cf6;
+  --grid: #e3e7ef;
+  --axis: #c3c9d6;
+
   --brand-gradient: linear-gradient(135deg, #4c6fff 0%, #22d3ee 100%);
   color-scheme: light;
 }
@@ -40,6 +49,13 @@
   --text: #e6eaf2;
   --muted: #8a96b0;
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  /* dark chart steps, validated against #121a2e */
+  --series-1: #5b7bff;
+  --series-2: #e86a3a;
+  --series-3: #199e70;
+  --series-4: #9a72f7;
+  --grid: #1e2840;
+  --axis: #2e3a58;
   color-scheme: dark;
 }
 
@@ -60,6 +76,10 @@
   --color-risks: var(--accent-risks);
   --color-metrics: var(--accent-metrics);
   --color-ai: var(--accent-ai);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
@@ -146,6 +166,14 @@
 @keyframes dialog-in {
   from { opacity: 0; transform: scale(0.97); }
   to { opacity: 1; transform: scale(1); }
+}
+/* Gantt critical-path bars: slow, subtle glow (SPEC §8: 2.5s). */
+@keyframes critical-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 0%, transparent); }
+  50% { box-shadow: 0 0 10px 1px color-mix(in srgb, var(--danger) 45%, transparent); }
+}
+.critical-glow {
+  animation: critical-glow 2.5s ease-in-out infinite;
 }
 @keyframes shimmer {
   from { background-position: -200% 0; }
