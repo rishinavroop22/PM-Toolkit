@@ -23,7 +23,7 @@ export function EffortChart({
     <figure>
       <div className={cn(className)} aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ top: 20, right: 48, bottom: 4, left: 8 }} barCategoryGap={10}>
+          <BarChart accessibilityLayer={false} data={data} layout="vertical" margin={{ top: 20, right: 48, bottom: 4, left: 8 }} barCategoryGap={10}>
             <CartesianGrid horizontal={false} stroke="var(--grid)" />
             <XAxis type="number" {...axisProps} />
             <YAxis type="category" dataKey="label" width={150} {...axisProps} axisLine={false} />

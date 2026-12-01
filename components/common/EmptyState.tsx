@@ -37,7 +37,7 @@ export function EmptyState({
           <Icon className="size-6" strokeWidth={1.75} />
         </span>
       </div>
-      <h3 className="text-h3">{title}</h3>
+      <h2 className="text-h3">{title}</h2>
       {children && <p className="mt-1 max-w-md text-muted">{children}</p>}
       {actions && <div className="mt-6 flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>

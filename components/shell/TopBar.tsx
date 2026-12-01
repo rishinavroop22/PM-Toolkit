@@ -64,18 +64,18 @@ export function TopBar({ projectId }: { projectId: string }) {
     <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/80 px-4 backdrop-blur-md sm:gap-4 sm:px-6 print:hidden">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex min-w-0 items-center gap-1.5 overflow-hidden text-[13px]">
-          <li className="hidden sm:block">
+          <li className="hidden items-center gap-1.5 sm:flex">
             <Link href="/projects" className="text-muted transition-colors hover:text-text">
               Projects
             </Link>
+            <ChevronRight className="size-3.5 shrink-0 text-muted/60" aria-hidden />
           </li>
-          <ChevronRight className="hidden size-3.5 shrink-0 text-muted/60 sm:block" aria-hidden />
-          <li className="min-w-0">
+          <li className="flex min-w-0 items-center gap-1.5">
             <Link href={base} className="block truncate text-muted transition-colors hover:text-text">
               {projectName}
             </Link>
+            <ChevronRight className="size-3.5 shrink-0 text-muted/60" aria-hidden />
           </li>
-          <ChevronRight className="size-3.5 shrink-0 text-muted/60" aria-hidden />
           <li className="shrink-0 font-medium" aria-current="page">
             {mod.label}
           </li>

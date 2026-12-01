@@ -54,7 +54,7 @@ export function CoreLoop({ steps }: { steps: LoopStep[] }) {
         </p>
       </div>
       <div className="overflow-x-auto pb-1">
-        <ol className="relative grid min-w-[640px] grid-cols-7">
+        <div className="relative min-w-[640px]">
           <span aria-hidden className="absolute left-[calc(100%/14)] right-[calc(100%/14)] top-4 h-0.5 rounded bg-border" />
           <motion.span
             aria-hidden
@@ -64,6 +64,7 @@ export function CoreLoop({ steps }: { steps: LoopStep[] }) {
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           />
+          <ol className="relative grid grid-cols-7">
           {steps.map((s, i) => (
             <li key={s.key} className="relative flex flex-col items-center">
               <Link
@@ -96,7 +97,8 @@ export function CoreLoop({ steps }: { steps: LoopStep[] }) {
               </Link>
             </li>
           ))}
-        </ol>
+          </ol>
+        </div>
       </div>
     </nav>
   );

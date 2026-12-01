@@ -66,7 +66,7 @@ function SplitSection({ split }: { split: ReturnType<typeof computeEffortSplit> 
         <figure>
           <div className="relative h-56" aria-hidden>
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
+              <PieChart accessibilityLayer={false}>
                 <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="92%" paddingAngle={1.5} stroke="var(--surface)" strokeWidth={2} animationDuration={600}>
                   {data.map((d) => (
                     <Cell key={d.key} fill={BUCKET_COLOR[d.key]} />
@@ -230,7 +230,7 @@ function CompressionSection() {
           <figure>
             <div className="h-56" aria-hidden>
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={curve} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
+                <LineChart accessibilityLayer={false} data={curve} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--grid)" />
                   <XAxis dataKey="pct" type="number" domain={[-40, 40]} {...axisProps} tickFormatter={(v) => `${v}%`} />
                   <YAxis {...axisProps} axisLine={false} width={44} />

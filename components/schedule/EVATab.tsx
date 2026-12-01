@@ -226,7 +226,7 @@ export function EVATab() {
           <figure>
             <div className="h-72" aria-hidden>
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={curves} margin={{ top: 16, right: 24, bottom: 4, left: 8 }}>
+                <LineChart accessibilityLayer={false} data={curves} margin={{ top: 16, right: 24, bottom: 4, left: 8 }}>
                   <CartesianGrid vertical={false} stroke="var(--grid)" />
                   <XAxis dataKey="t" type="number" domain={[0, "dataMax"]} {...axisProps} tickFormatter={(v) => `${v}`} />
                   <YAxis {...axisProps} axisLine={false} width={64} tickFormatter={(v) => formatCurrencyCompact(v, c)} />

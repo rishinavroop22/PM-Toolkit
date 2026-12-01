@@ -65,6 +65,7 @@ export function Sidebar({
                   <Link
                     href={moduleHref(projectId, m.segment)}
                     aria-current={active ? "page" : undefined}
+                    aria-label={collapsed ? m.label : undefined}
                     className={cn(
                       "relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-[13px] font-medium transition-colors",
                       active ? "text-text" : "text-muted hover:bg-surface-2/60 hover:text-text",
@@ -102,6 +103,7 @@ export function Sidebar({
           "Project settings",
           <button
             onClick={onOpenSettings}
+            aria-label={collapsed ? "Project settings" : undefined}
             className={cn(
               "flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-surface-2/60 hover:text-text",
               collapsed && "w-9 justify-center px-0",
