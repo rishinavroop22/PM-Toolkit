@@ -1,17 +1,7 @@
 # Screenshots
 
-Capture these from the **QuickBite** sample (click **Load sample project** on the landing page), at a 1440 × 900 window,
-in the dark theme, and save them here with these names. The main README links to them.
+These images are used in the main [README](../../README.md). They were taken from the **QuickBite** sample
+(**Load sample project** on the landing page) in a 1440 × 900 window, in the dark theme, from a production build
+(`npm run build` then `npm start`).
 
-| File | What to show |
-|---|---|
-| `landing.png` | Landing page hero |
-| `overview.png` | Overview dashboard: core loop, KPIs, quote card |
-| `estimation-fp.png` | Estimation → FP tab with "Show working" open on the FP result |
-| `estimation-compare.png` | Estimation → Compare tab (chart + agreed estimate) |
-| `estimation-makebuy.png` | Estimation → Make/Buy tab after "Start from Pressman's example" |
-| `schedule-gantt.png` | Schedule → Gantt with the critical path |
-| `schedule-eva.png` | Schedule → EVA with the S-curves |
-| `risks-table.png` | Risks → Risk table with the cutoff line |
-| `metrics.png` | Metrics → project metrics |
-| `report.png` | Report page (first page) |
+To refresh one, take the same view again and save it here with the same file name.

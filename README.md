@@ -75,11 +75,49 @@ The Overview page shows this loop as a stepper, ticking each step once the proje
 
 ## Screenshots
 
-> Placeholders — capture these from the QuickBite sample and save them under `docs/screenshots/`
-> (see [docs/screenshots/README.md](docs/screenshots/README.md)).
+All taken from the QuickBite sample in the dark theme.
 
-| Screen | File |
-|---|---|
+**Landing page**
+
+![Landing page](docs/screenshots/landing.png)
+
+**Overview dashboard — core loop, KPIs, schedule and quote**
+
+![Overview dashboard — core loop, KPIs, schedule and quote](docs/screenshots/overview.png)
+
+**Estimation — function points, with “Show working” open**
+
+![Estimation — function points, with “Show working” open](docs/screenshots/estimation-fp.png)
+
+**Estimation — compare methods and agree one effort figure**
+
+![Estimation — compare methods and agree one effort figure](docs/screenshots/estimation-compare.png)
+
+**Estimation — make/buy decision tree (Pressman's example)**
+
+![Estimation — make/buy decision tree (Pressman's example)](docs/screenshots/estimation-makebuy.png)
+
+**Schedule — Gantt chart with the critical path**
+
+![Schedule — Gantt chart with the critical path](docs/screenshots/schedule-gantt.png)
+
+**Schedule — earned value: status explanation and S-curves**
+
+![Schedule — earned value: status explanation and S-curves](docs/screenshots/schedule-eva.png)
+
+**Risks — risk table with the managed-risk cutoff**
+
+![Risks — risk table with the managed-risk cutoff](docs/screenshots/risks-table.png)
+
+**Metrics — actuals, DRE and productivity**
+
+![Metrics — actuals, DRE and productivity](docs/screenshots/metrics.png)
+
+**Printable report**
+
+![Printable report](docs/screenshots/report.png)
+
+---|---|
 | Landing page | `docs/screenshots/landing.png` |
 | Overview dashboard | `docs/screenshots/overview.png` |
 | Estimation — function points | `docs/screenshots/estimation-fp.png` |

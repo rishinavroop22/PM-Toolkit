@@ -10,3 +10,6 @@ coverage
 
 # design-hook cache
 .impeccable/hook.cache.json
+
+# Playwright MCP working files
+.playwright-mcp/
